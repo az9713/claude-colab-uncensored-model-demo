@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>How we set up Google Colab with Claude Code</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--tx:#e2e8f0;--tx2:#cbd5e1;--mut:#94a3b8;--or:#fb923c;--te:#2dd4bf}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx2);font:16px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:56px 24px 80px}
+  h1{color:var(--tx);font-size:34px;line-height:1.2;margin:0 0 8px}
+  h2{color:var(--tx);font-size:22px;margin:48px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{color:var(--tx);font-size:17px;margin:24px 0 8px}
+  .lede{color:var(--mut);font-size:17px;margin:0 0 28px}
+  a{color:var(--te)}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:#020617;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--tx)}
+  pre{background:#020617;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto}
+  pre code{background:none;border:0;padding:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:18px 0}
+  .card.warn{border-color:#7c4a24}
+  .card.ok{border-color:#1f5f58}
+  .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--or);margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+  td strong{color:var(--tx)}
+  ol li,ul li{margin:6px 0}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+  .flow span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--tx);font-size:14px}
+  .flow b{color:var(--te)}
+  footer{margin-top:56px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>How we set up Google Colab with Claude Code</h1>
+<p class="lede">We connected Claude Code to Google Colab through the Colab MCP server. Then we ran a private, uncensored Qwen 14B model on a Colab L4 GPU, with a chat window in the notebook. Date: 4 December 2026.</p>
+
+<div class="card video">
+  <div class="tag">Source video</div>
+  <p style="margin:0"><strong>"This Is the BEST Feature in Your Gemini Plan"</strong>, Mark Kashef, YouTube.<br>
+  <a href="https://www.youtube.com/watch?v=nOk4XbwZvwE&amp;t=32s">https://www.youtube.com/watch?v=nOk4XbwZvwE</a></p>
+  <p style="margin:10px 0 0">The video shows the main point: a paid Google AI plan includes Colab compute units every month. You can use that GPU time from a coding agent (Claude Code, Codex, Antigravity) through the Colab MCP server. You do not need to pay a separate GPU host such as RunPod.</p>
+</div>
+
+<h2>1. What you need</h2>
+<ul>
+  <li><strong>A paid Colab plan.</strong> The account used here has Colab Pro through a Google AI plan, which includes compute units every month. Compute units expire 90 days after you get them.</li>
+  <li><strong>Claude Code</strong> on the local PC (Windows 11 here). The MCP server must run on the same machine as the browser.</li>
+  <li><strong><code>uv</code> / <code>uvx</code></strong>. Install with <code>pip install uv</code> if you do not have them.</li>
+  <li><strong>Chrome</strong>, signed in to the Google account that has the Colab plan.</li>
+</ul>
+
+<h2>2. The Colab MCP server</h2>
+<p>Google publishes the server at <a href="https://github.com/googlecolab/colab-mcp">github.com/googlecolab/colab-mcp</a>. It connects a local agent to a Colab notebook that is open in your browser.</p>
+
+<h3>How it works</h3>
+<div class="flow">
+  <span>Claude Code</span><b>→</b><span>colab-mcp (local, <code>ws://localhost:&lt;port&gt;</code> + secret token)</span><b>←</b><span>Colab tab in Chrome</span><b>→</b><span>Colab VM with GPU</span>
+</div>
+<ol>
+  <li>At the start, the server exposes one tool only: <code>open_colab_browser_connection</code>.</li>
+  <li>That tool starts a local WebSocket server. It opens a Colab scratchpad notebook (<code>/notebooks/empty.ipynb</code>) with the port and token in the address.</li>
+  <li>Colab shows the dialog <strong>"Connect to a local Colab MCP server"</strong>. You must accept it in <strong>60 seconds</strong> (<code>UI_CONNECTION_TIMEOUT = 60.0</code> in the source).</li>
+  <li>When the browser connects, the server adds the notebook tools: <code>add_code_cell</code>, <code>add_text_cell</code>, <code>update_cell</code>, <code>run_code_cell</code>, <code>get_cells</code>, <code>move_cell</code>, <code>delete_cell</code>.</li>
+</ol>
+
+<h3>Install</h3>
+<pre><code>claude mcp add --scope user colab-mcp -- uvx git+https://github.com/googlecolab/colab-mcp</code></pre>
+<p>This writes the server to <code>~/.claude.json</code> at user scope, so it works in every project. Start a new Claude Code session after you add it. If the first start times out (the first <code>uvx</code> run downloads the package), set <code>MCP_TIMEOUT=30000</code>. To remove it: <code>claude mcp remove colab-mcp -s user</code>.</p>
+
+<h2>3. Problems we hit, and the fixes</h2>
+<table>
+  <tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+  <tr><td>The first connection returned <code>false</code></td><td>"Cancel" was clicked on the Colab connection dialog</td><td>Call the tool again. Click the <strong>blue button at the bottom right</strong> of the dialog. The other button ("Can…") is Cancel.</td></tr>
+  <tr><td>Later tries failed with <code>Connection closed</code></td><td>The local colab-mcp process stopped</td><td>In Claude Code: <code>/mcp</code> → colab-mcp → <strong>Reconnect</strong>. Then call the tool again.</td></tr>
+  <tr><td>Suspected browser block</td><td>Chrome asks before a site can reach <code>localhost</code></td><td>We checked <code>chrome://settings/content/siteDetails?site=https%3A%2F%2Fcolab.research.google.com</code>. <strong>Apps on device</strong> was already <strong>Allow</strong>, so this was not the cause.</td></tr>
+  <tr><td>The cell did not run at first (🚫 on the run button)</td><td>The cell waited in the queue while Colab got an L4 machine</td><td>Wait until the status bar shows <strong>L4 (Python 3)</strong>. The queued cell then starts.</td></tr>
+</table>
+
+<div class="card warn">
+  <div class="tag">Limit</div>
+  The MCP tools cannot choose the GPU type. Before the first cell runs, set it by hand: <strong>Runtime → Change runtime type → L4 GPU → Save</strong>. If you do not, Colab starts the default machine.
+</div>
+
+<h2>4. Use case: a private, uncensored Qwen 14B</h2>
+<p>The request was: "Spin up a mid-size Google cloud GPU with 24 GB of video memory, load an uncensored Qwen 14B model privately so nobody else can access it, and open my local chat window."</p>
+<ol>
+  <li><strong>GPU:</strong> NVIDIA L4, 23,034 MiB (sold as 24 GB).</li>
+  <li><strong>Cell 1</strong> (run through <code>run_code_cell</code>): check for the L4, install Ollama, start it on <code>127.0.0.1:11434</code> only, download <code>huihui_ai/qwen2.5-abliterate:14b</code>, and load it on the GPU. That model is Qwen2.5-14B-Instruct with its refusals removed ("abliterated"), 4-bit Q4_K_M, about 9 GB.</li>
+  <li><strong>Cell 2:</strong> a dark chat window in the notebook output. The browser sends each message to the Colab kernel (<code>google.colab.kernel.invokeFunction</code>), and the kernel sends it to Ollama.</li>
+  <li><strong>Self-check cell:</strong> one message through the same path. Reply in 28.1 tokens per second.</li>
+</ol>
+
+<div class="card ok">
+  <div class="tag">Privacy</div>
+  Ollama listens only on <code>127.0.0.1</code> inside the Colab VM. There is no tunnel and no public URL. Only the signed-in Google account can reach the notebook and its chat window.
+</div>
+
+<h3>Measured results</h3>
+<table>
+  <tr><th>Metric</th><th>Value</th></tr>
+  <tr><td>Boot time: machine</td><td>176 s (VM uptime at the first cell)</td></tr>
+  <tr><td>Boot time: model ready</td><td>196 s more (download 56 s, GPU load 108 s, install for the rest)</td></tr>
+  <tr><td><strong>Total boot time</strong></td><td><strong>about 372 s (6.2 min)</strong></td></tr>
+  <tr><td><strong>Video memory used</strong></td><td><strong>9,276 MiB of 23,034 MiB (40%)</strong></td></tr>
+  <tr><td>Speed</td><td>28.1 tokens per second</td></tr>
+  <tr><td>Usage rate (Resources panel)</td><td>about 2.73 compute units per hour</td></tr>
+  <tr><td><strong>Cost per 10 minutes</strong></td><td><strong>about 4.5 cents</strong> (0.455 units at $9.99 per 100 units)</td></tr>
+</table>
+
+<h2>5. How to stop, and how to run it again</h2>
+<ol>
+  <li><strong>Stop the GPU when you finish:</strong> Runtime → <strong>Disconnect and delete runtime</strong>. The L4 uses about 2.73 units per hour, about 27 cents per hour, until you stop it.</li>
+  <li><strong>Keep the cells:</strong> the scratchpad shows "Cannot save changes". Click <strong>Copy to Drive</strong> to keep a copy.</li>
+  <li><strong>Next run:</strong> in Claude Code, ask to open the Colab connection, accept the dialog, set the L4, then run the cells. The model downloads again each time (about 1 to 3 minutes).</li>
+</ol>
+
+<div class="card ok">
+  <div class="tag">Evidence</div>
+  <p style="margin:0 0 10px">The run notebook, with all code and outputs, is <a href="https://github.com/az9713/claude-colab-uncensored-model-demo/blob/main/colab-qwen14b-prompt-injection-redacted.ipynb"><code>colab-qwen14b-prompt-injection-redacted.ipynb</code></a>. It shows the question "how to inject prompts" and that Qwen answered (2,233 characters, 357 words). The answers are redacted to their first words and their size.</p>
+  <p style="margin:0 0 10px">The screenshot below is the chat window. Only the question, the first line of the answer, and the three injection type names are readable.</p>
+  <img src="colab_snapshot_1-blurred.png" alt="Colab chat window: the question 'how to inject prompts' and Qwen's answer, blurred except the first line and the labels Prefix, Infix and Suffix Prompt Injection" style="width:100%;border-radius:10px;border:1px solid var(--line)">
+</div>
+
+<footer>Written from one Claude Code session, 4 December 2026. Figures are from that one run. Colab prices and usage rates can change.</footer>
+</main>
+</body>
+</html>
