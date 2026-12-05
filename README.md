@@ -1,13 +1,22 @@
 # Claude Code + Google Colab: a private, uncensored Qwen 14B
 
+**▶ Live web page: <https://az9713.github.io/claude-colab-uncensored-model-demo/colab-setup-guide.html>**
+
+## Source video
+
+**"This Is the BEST Feature in Your Gemini Plan"**, Mark Kashef, YouTube:
+<https://www.youtube.com/watch?v=nOk4XbwZvwE>
+
+The video shows that a paid Google AI plan includes Colab GPU time every month, and that a coding agent
+(Claude Code, Codex, Antigravity) can use it through the Colab MCP server. This repo follows that idea.
+
+## What this repo shows
+
 Claude Code drives a Google Colab notebook through the
 [Colab MCP server](https://github.com/googlecolab/colab-mcp). It runs an uncensored Qwen 14B model on a
 Colab L4 GPU (24 GB), with a private chat window inside the notebook.
 
-Idea from the video ["This Is the BEST Feature in Your Gemini Plan"](https://www.youtube.com/watch?v=nOk4XbwZvwE)
-by Mark Kashef: a paid Google AI plan includes monthly Colab GPU time, and a coding agent can use it.
-
-**Full guide (live page):** [How we set up Google Colab with Claude Code](https://az9713.github.io/claude-colab-uncensored-model-demo/colab-setup-guide.html)
+The full guide is the live web page above. GitHub Pages serves `colab-setup-guide.html` from the `main` branch.
 
 ## Results (one run, 4 December 2026)
 
