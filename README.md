@@ -37,8 +37,6 @@ Privacy: Ollama listens only on `127.0.0.1` inside the Colab VM. There is no tun
 |---|---|
 | [`colab-setup-guide.html`](https://az9713.github.io/claude-colab-uncensored-model-demo/colab-setup-guide.html) | The setup guide |
 | [`colab-qwen14b-prompt-injection-redacted.ipynb`](colab-qwen14b-prompt-injection-redacted.ipynb) | Run notebook with the question "how to inject prompts"; answers redacted |
-| [`scratchpad-redacted.ipynb`](scratchpad-redacted.ipynb) | Run notebook as saved from Colab; self-check answer redacted |
-| [`colab-qwen14b-evidence-redacted.ipynb`](colab-qwen14b-evidence-redacted.ipynb) | First exported copy; self-check answer redacted |
 | [`colab_snapshot_1-blurred.png`](colab_snapshot_1-blurred.png) | Chat window screenshot; answer blurred except the first line and the type labels |
 
 Redaction: each Qwen answer keeps its first words plus its character and word count. The prompts and run stats are not changed.
